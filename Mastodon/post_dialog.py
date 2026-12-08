@@ -246,7 +246,7 @@ class PostDetailsDialog(wx.Dialog):
 		detail_text = f"""Posted: {time_posted}
 From: {source}
 Boosted {boosts} times
-Favorited {favs} times.
+Liked {favs} times.
 {replies} replies
 Privacy: {privacy}
 Language: {language}"""
@@ -271,8 +271,8 @@ Language: {language}"""
 
 		self.reply_button = wx.Button(self.panel, label="&Reply")
 		self.boost_button = wx.Button(self.panel, label="Un&boost" if self.status["reblogged"] else "&Boost")
-		self.fav_button = wx.Button(self.panel, label="Un&favourite" if self.status["favourited"] else "&Favourite")
-		self.bookmark_button = wx.Button(self.panel, label="Unboo&kmark" if self.status.get("bookmarked") else "Boo&kmark")
+		self.fav_button = wx.Button(self.panel, label="Unlike" if self.status["favourited"] else "&Like")
+		self.bookmark_button = wx.Button(self.panel, label="Unsave Post" if self.status.get("bookmarked") else "Save Post")
 		self.copy_button = wx.Button(self.panel, label="&Copy Text")
 		self.open_url_button = wx.Button(self.panel, label="Open UR&L")
 		self.thread_button = wx.Button(self.panel, label="View &Thread")
@@ -573,28 +573,28 @@ Language: {language}"""
 				if main_frame.unfavsnd:
 					main_frame.unfavsnd.play()
 				self.mastodon.status_unfavourite(self.status["id"])
-				self.fav_button.SetLabel("&Favourite")
+				self.fav_button.SetLabel("&Like")
 			else:
 				if main_frame.favsnd:
 					main_frame.favsnd.play()
 				self.mastodon.status_favourite(self.status["id"])
-				self.fav_button.SetLabel("Un&favourite")
+				self.fav_button.SetLabel("Unlike")
 			self.status["favourited"] = not self.status["favourited"]
 		except Exception as e:
-			wx.MessageBox(f"Error: {e}", "Favourite Error")
+			wx.MessageBox(f"Error: {e}", "Like Error")
 
 	def toggle_bookmark(self, event):
 		try:
 			if self.status.get("bookmarked"):
 				self.mastodon.status_unbookmark(self.status["id"])
-				self.bookmark_button.SetLabel("Boo&kmark")
+				self.bookmark_button.SetLabel("Save Post")
 				self.status["bookmarked"] = False
 			else:
 				self.mastodon.status_bookmark(self.status["id"])
-				self.bookmark_button.SetLabel("Unboo&kmark")
+				self.bookmark_button.SetLabel("Unsave Post")
 				self.status["bookmarked"] = True
 		except Exception as e:
-			wx.MessageBox(f"Error: {e}", "Bookmark Error")
+			wx.MessageBox(f"Error: {e}", "Save Post Error")
 
 	def on_copy_text(self, event):
 		content = status_plain_text(self.status)

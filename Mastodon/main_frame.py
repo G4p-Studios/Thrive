@@ -314,13 +314,13 @@ class ThriveFrame(wx.Frame):
         view_menu.AppendSeparator()
         scheduled_item = view_menu.Append(wx.ID_ANY, "&Scheduled Posts...", "View and manage scheduled posts")
         view_menu.AppendSeparator()
-        explore_item = view_menu.Append(wx.ID_ANY, "E&xplore/Discover...\tCtrl+T\tCtrl+T", "Browse trending posts, hashtags, and links")
-        lists_item = view_menu.Append(wx.ID_ANY, "&Lists...", "Manage and view lists")
+        explore_item = view_menu.Append(wx.ID_ANY, "E&xplore/Discover...\tCtrl+T\tCtrl+T", "Browse popular posts, hashtags, and links")
+        lists_item = view_menu.Append(wx.ID_ANY, "Custom Feeds...", "Manage and view custom feeds")
         collections_item = view_menu.Append(wx.ID_ANY, "&Collections...", "Manage and view account collections")
         followed_hashtags_item = view_menu.Append(wx.ID_ANY, "Followed &Hashtags...", "View and manage followed hashtags")
         view_menu.AppendSeparator()
-        view_favourites_item = view_menu.Append(wx.ID_ANY, "Fav&ourites\tCtrl+Alt+K", "View your favourited posts")
-        view_bookmarks_item = view_menu.Append(wx.ID_ANY, "Boo&kmarks\tCtrl+Alt+B", "View your bookmarked posts")
+        view_favourites_item = view_menu.Append(wx.ID_ANY, "Likes\tCtrl+Alt+K", "View your liked posts")
+        view_bookmarks_item = view_menu.Append(wx.ID_ANY, "Saved Posts\tCtrl+Alt+B", "View your saved posts")
         view_menu.AppendSeparator()
         followers_item = view_menu.Append(wx.ID_ANY, "My &Followers\tCtrl+[", "View your followers")
         following_item = view_menu.Append(wx.ID_ANY, "My F&ollowing\tCtrl+]\tCtrl+]", "View who you follow")
@@ -353,8 +353,8 @@ class ThriveFrame(wx.Frame):
         reply_menu_item = actions_menu.Append(wx.ID_ANY, "&Reply\tCtrl+R")
         quote_menu_item = actions_menu.Append(wx.ID_ANY, "&Quote\tCtrl+Q")
         boost_menu_item = actions_menu.Append(wx.ID_ANY, "&Boost\tCtrl+Shift+R")
-        fav_menu_item = actions_menu.Append(wx.ID_ANY, "&Favourite\tCtrl+F")
-        bookmark_menu_item = actions_menu.Append(wx.ID_ANY, "Boo&kmark\tAlt+B")
+        fav_menu_item = actions_menu.Append(wx.ID_ANY, "&Like\tCtrl+F")
+        bookmark_menu_item = actions_menu.Append(wx.ID_ANY, "Save Post\tAlt+B")
         actions_menu.AppendSeparator()
         copy_menu_item = actions_menu.Append(wx.ID_ANY, "&Copy Post Text\tCtrl+C")
         open_url_menu_item = actions_menu.Append(wx.ID_ANY, "&Open Post on Web\tAlt+W")
@@ -373,7 +373,7 @@ class ThriveFrame(wx.Frame):
         actions_menu.AppendSeparator()
         view_media_menu_item = actions_menu.Append(wx.ID_ANY, "View M&edia Attachments")
         view_boosters_menu_item = actions_menu.Append(wx.ID_ANY, "View &Who Boosted")
-        view_favouriters_menu_item = actions_menu.Append(wx.ID_ANY, "View Who Fav&ourited")
+        view_favouriters_menu_item = actions_menu.Append(wx.ID_ANY, "View Who Liked")
         view_history_menu_item = actions_menu.Append(wx.ID_ANY, "View Edit &History")
         actions_menu.AppendSeparator()
         profile_menu_item = actions_menu.Append(wx.ID_ANY, "View &User Profile\tCtrl+Shift+U")
@@ -541,8 +541,8 @@ class ThriveFrame(wx.Frame):
             "federated": self.timeline_tree.AppendItem(self.root, "Federated"),
             "sent": self.timeline_tree.AppendItem(self.root, "Sent"),
             "direct_messages": self.timeline_tree.AppendItem(self.root, "Direct Messages"),
-            "favourites": self.timeline_tree.AppendItem(self.root, "Favourites"),
-            "bookmarks": self.timeline_tree.AppendItem(self.root, "Bookmarks"),
+            "favourites": self.timeline_tree.AppendItem(self.root, "Likes"),
+            "bookmarks": self.timeline_tree.AppendItem(self.root, "Saved Posts"),
             "notifications": self.timeline_tree.AppendItem(self.root, "Notifications"),
             "mentions": self.timeline_tree.AppendItem(self.root, "Mentions"),
         }
@@ -641,9 +641,9 @@ class ThriveFrame(wx.Frame):
         quote_item = menu.Append(wx.ID_ANY, "&Quote\tCtrl+Q")
         boost_label = "Un&boost\tCtrl+Shift+R" if status.get("reblogged") else "&Boost\tCtrl+Shift+R"
         boost_item = menu.Append(wx.ID_ANY, boost_label)
-        fav_label = "Un&favourite\tCtrl+F" if status.get("favourited") else "&Favourite\tCtrl+F"
+        fav_label = "Unlike\tCtrl+F" if status.get("favourited") else "&Like\tCtrl+F"
         fav_item = menu.Append(wx.ID_ANY, fav_label)
-        bookmark_label = "Un&bookmark\tAlt+B" if source.get("bookmarked") else "Boo&kmark\tAlt+B"
+        bookmark_label = "Unsave Post\tAlt+B" if source.get("bookmarked") else "Save Post\tAlt+B"
         bookmark_item = menu.Append(wx.ID_ANY, bookmark_label)
         menu.AppendSeparator()
         copy_item = menu.Append(wx.ID_ANY, "&Copy Post Text\tCtrl+C")
@@ -668,7 +668,7 @@ class ThriveFrame(wx.Frame):
         menu.AppendSeparator()
         view_media_item = menu.Append(wx.ID_ANY, "View M&edia Attachments")
         view_boosters_item = menu.Append(wx.ID_ANY, "View &Who Boosted")
-        view_favouriters_item = menu.Append(wx.ID_ANY, "View Who Fav&ourited")
+        view_favouriters_item = menu.Append(wx.ID_ANY, "View Who Liked")
         view_history_item = menu.Append(wx.ID_ANY, "View Edit &History")
         menu.AppendSeparator()
         mute_convo_item = menu.Append(wx.ID_ANY, "Mute Con&versation")
@@ -875,7 +875,7 @@ class ThriveFrame(wx.Frame):
                         self.posts_list.Insert(row, 0, avatar_url)
                         self.queue_avatar_download(avatar_url)
             status["favourited"] = not status["favourited"]
-        except Exception as e: wx.MessageBox(f"Error: {e}", "Favourite Error")
+        except Exception as e: wx.MessageBox(f"Error: {e}", "Like Error")
     
     def on_bookmark(self, event):
         status, index = self.get_selected_status()
@@ -885,12 +885,12 @@ class ThriveFrame(wx.Frame):
             if source.get("bookmarked"):
                 self.mastodon.status_unbookmark(source["id"])
                 source["bookmarked"] = False
-                wx.MessageBox("Post unbookmarked.", "Bookmark")
+                wx.MessageBox("Post unsaved.", "Save Post")
             else:
                 self.mastodon.status_bookmark(source["id"])
                 source["bookmarked"] = True
-                wx.MessageBox("Post bookmarked.", "Bookmark")
-        except Exception as e: wx.MessageBox(f"Error: {e}", "Bookmark Error")
+                wx.MessageBox("Post saved.", "Save Post")
+        except Exception as e: wx.MessageBox(f"Error: {e}", "Save Post Error")
 
     def on_copy_post(self, event):
         status, _ = self.get_selected_status()
@@ -1758,7 +1758,7 @@ Description:
         posts_list = wx.ListBox(posts_panel, style=wx.LB_SINGLE, size=(-1, 350))
         posts_sizer.Add(posts_list, 1, wx.EXPAND | wx.ALL, 5)
         posts_panel.SetSizer(posts_sizer)
-        notebook.AddPage(posts_panel, "Trending Posts")
+        notebook.AddPage(posts_panel, "Posts")
         
         # Trending hashtags tab
         tags_panel = wx.Panel(notebook)
@@ -1768,7 +1768,7 @@ Description:
         follow_tag_btn = wx.Button(tags_panel, label="&Open Hashtag Timeline")
         tags_sizer.Add(follow_tag_btn, 0, wx.ALL, 5)
         tags_panel.SetSizer(tags_sizer)
-        notebook.AddPage(tags_panel, "Trending Hashtags")
+        notebook.AddPage(tags_panel, "Hashtags")
         
         # Trending links tab
         links_panel = wx.Panel(notebook)
@@ -1778,7 +1778,7 @@ Description:
         open_link_btn = wx.Button(links_panel, label="&Open Link in Browser")
         links_sizer.Add(open_link_btn, 0, wx.ALL, 5)
         links_panel.SetSizer(links_sizer)
-        notebook.AddPage(links_panel, "Trending Links")
+        notebook.AddPage(links_panel, "Links")
         
         sizer.Add(notebook, 1, wx.EXPAND | wx.ALL, 5)
         close_btn = wx.Button(panel, id=wx.ID_CANCEL, label="&Close")
@@ -1854,7 +1854,7 @@ Description:
         dlg.Destroy()
 
     def on_lists(self, event):
-        dlg = wx.Dialog(self, title="Lists", size=(500, 450))
+        dlg = wx.Dialog(self, title="Custom Feeds", size=(500, 450))
         panel = wx.Panel(dlg)
         sizer = wx.BoxSizer(wx.VERTICAL)
         
@@ -1870,8 +1870,8 @@ Description:
         
         btn_sizer = wx.BoxSizer(wx.HORIZONTAL)
         open_btn = wx.Button(panel, label="&Open Timeline")
-        create_btn = wx.Button(panel, label="&Create List")
-        delete_btn = wx.Button(panel, label="&Delete List")
+        create_btn = wx.Button(panel, label="&Create Custom Feed")
+        delete_btn = wx.Button(panel, label="&Delete Custom Feed")
         manage_btn = wx.Button(panel, label="&Manage Members")
         close_btn = wx.Button(panel, id=wx.ID_CANCEL, label="C&lose")
         btn_sizer.Add(open_btn, 0, wx.ALL, 3)
@@ -1889,7 +1889,7 @@ Description:
             timeline_key = f"list:{lst['id']}"
             self.timelines_data[timeline_key] = []
             if timeline_key not in self.timeline_nodes:
-                node = self.timeline_tree.AppendItem(self.root, f"List: {lst['title']}")
+                node = self.timeline_tree.AppendItem(self.root, f"Custom Feed: {lst['title']}")
                 self.timeline_nodes[timeline_key] = node
                 if open_timelinesnd: open_timelinesnd.play()
             dlg.Close()
@@ -1897,7 +1897,7 @@ Description:
             threading.Thread(target=self.load_timeline, args=(timeline_key,), daemon=True).start()
         
         def on_create_list(e):
-            name_dlg = wx.TextEntryDialog(dlg, "List name:", "Create List")
+            name_dlg = wx.TextEntryDialog(dlg, "Custom feed name:", "Create Custom Feed")
             if name_dlg.ShowModal() == wx.ID_OK:
                 name = name_dlg.GetValue().strip()
                 if name:
@@ -1912,7 +1912,7 @@ Description:
             sel = lists_listbox.GetSelection()
             if sel == wx.NOT_FOUND: return
             lst = user_lists[sel]
-            if wx.MessageBox(f"Delete list '{lst['title']}'?", "Confirm", wx.YES_NO | wx.ICON_QUESTION) == wx.YES:
+            if wx.MessageBox(f"Delete custom feed '{lst['title']}'?", "Confirm", wx.YES_NO | wx.ICON_QUESTION) == wx.YES:
                 try:
                     self.mastodon.list_delete(lst['id'])
                     user_lists.pop(sel)
@@ -2552,9 +2552,9 @@ Description:
         try:
             accounts = self.mastodon.status_favourited_by(source['id'])
             if not accounts:
-                wx.MessageBox("No one has favourited this post yet.", "Favouriters")
+                wx.MessageBox("No one has liked this post yet.", "Likers")
                 return
-            self._show_account_list(f"Favourited by ({len(accounts)})", accounts)
+            self._show_account_list(f"Liked by ({len(accounts)})", accounts)
         except Exception as e: wx.MessageBox(f"Error: {e}", "Error")
 
     def on_view_edit_history(self, event):
@@ -2798,7 +2798,7 @@ Description:
             ("for_not_following", "People you do not follow"),
             ("for_not_followers", "People who do not follow you"),
             ("for_new_accounts", "New accounts"),
-            ("for_private_mentions", "Private mentions"),
+            ("for_private_mentions", "Messages"),
             ("for_limited_accounts", "Limited accounts"),
             ("for_bots", "Bot accounts"),
         ]
@@ -3265,8 +3265,8 @@ Description:
         if status:
             content = strip_html((status.get('content', '') or '').replace('<br />', '\n').replace('<br>', '\n').replace('</p>', '\n\n')).strip()
         
-        if ntype == "favourite" and status: return f"{user} favourited your post: {content}"
-        if ntype == "favourite": return f"{user} favourited a post that is no longer available."
+        if ntype == "favourite" and status: return f"{user} liked your post: {content}"
+        if ntype == "favourite": return f"{user} liked a post that is no longer available."
         if ntype == "reblog" and status: return f"{user} boosted your post: {content}"
         if ntype == "reblog": return f"{user} boosted a post that is no longer available."
         if ntype == "mention" and status: return f"{user} mentioned you: {content}"
